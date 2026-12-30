@@ -1,0 +1,8 @@
+DeviceProcessEvents
+| where Timestamp >= ago(7d)
+| where DeviceName =~ "vm-endpoint-01"
+| where FileName in~ ("AnyDesk.exe", "7z.exe")
+| project Timestamp, DeviceName, AccountName, FileName, FolderPath,
+          ProcessId, ProcessCreationTime, ProcessCommandLine, InitiatingProcessFileName,
+          InitiatingProcessId, InitiatingProcessCreationTime, SHA1
+| order by Timestamp asc

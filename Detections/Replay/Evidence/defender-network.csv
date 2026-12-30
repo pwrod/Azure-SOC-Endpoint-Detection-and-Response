@@ -1,0 +1,3 @@
+timestamp_utc,process_start_utc,curl_pid,source_port,destination_ip,destination_port
+2026-12-28T19:43:45Z,2026-12-28T19:43:45Z,1056,57209,104.20.26.136,443
+2026-12-28T19:43:50Z,2026-12-28T19:43:50Z,1836,57210,184.24.66.114,443

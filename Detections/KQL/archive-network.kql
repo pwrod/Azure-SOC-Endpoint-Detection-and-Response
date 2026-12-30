@@ -1,0 +1,85 @@
+let ArchiveEvents =
+DeviceFileEvents
+| where DeviceName =~ "vm-endpoint-01"
+| where ActionType == "FileCreated"
+| where FileName endswith ".zip"
+| project
+    ArchiveTime = Timestamp,
+    DeviceId,
+    DeviceName,
+    ArchiveName = FileName,
+    ArchivePath = FolderPath,
+    ArchiveSize = FileSize,
+    ArchiveHash = SHA256,
+    ParentProcess = InitiatingProcessFileName,
+    ParentPID = InitiatingProcessId,
+    ParentCreationTime = InitiatingProcessCreationTime,
+    Account = InitiatingProcessAccountName;
+let ProcessEvents =
+DeviceProcessEvents
+| where DeviceName =~ "vm-endpoint-01"
+| project
+    ExecutionTime = Timestamp,
+    DeviceId,
+    ChildProcess = FileName,
+    ChildPID = ProcessId,
+    ChildCreationTime = ProcessCreationTime,
+    ChildCommandLine = ProcessCommandLine,
+    ParentPID = InitiatingProcessId,
+    ParentCreationTime = InitiatingProcessCreationTime,
+    ChildAccount = AccountName;
+let NetworkEvents =
+DeviceNetworkEvents
+| where DeviceName =~ "vm-endpoint-01"
+| where ActionType == "ConnectionSuccess"
+| project
+    Timestamp,
+    ReportId,
+    DeviceId,
+    ChildPID = InitiatingProcessId,
+    ChildCreationTime = InitiatingProcessCreationTime,
+    NetworkProcess = InitiatingProcessFileName,
+    RemoteIP,
+    RemoteUrl,
+    RemotePort,
+    Protocol,
+    NetworkAction = ActionType;
+ArchiveEvents
+| join kind=inner (
+    ProcessEvents
+) on DeviceId, ParentPID, ParentCreationTime
+| join kind=inner (
+    NetworkEvents
+) on DeviceId, ChildPID, ChildCreationTime
+| where ChildCreationTime >= ArchiveTime
+| where Timestamp >= ChildCreationTime
+| where Timestamp <= ArchiveTime + 5m
+| extend SecondsAfterArchive =
+    datetime_diff('second', Timestamp, ArchiveTime)
+| summarize
+    arg_max(Timestamp, ReportId),
+    TotalConnections = count(),
+    UniqueDestinations = dcount(RemoteIP),
+    DestinationIPs = make_set(RemoteIP),
+    DestinationDomains = make_set_if(RemoteUrl, isnotempty(RemoteUrl)),
+    DestinationPorts = make_set(RemotePort),
+    ChildProcesses = make_set(ChildProcess),
+    ChildProcessIDs = make_set(ChildPID),
+    CommandLines = make_set(ChildCommandLine),
+    FirstConnection = min(Timestamp),
+    LastConnection = max(Timestamp),
+    EarliestConnectionSeconds = min(SecondsAfterArchive),
+    LatestConnectionSeconds = max(SecondsAfterArchive)
+    by
+    DeviceId,
+    DeviceName,
+    Account,
+    ArchiveTime,
+    ArchiveName,
+    ArchivePath,
+    ArchiveSize,
+    ArchiveHash,
+    ParentProcess,
+    ParentPID,
+    ParentCreationTime
+| order by Timestamp desc

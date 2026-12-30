@@ -1,0 +1,17 @@
+// Lab query from the December 28 follow-up. A missing match warrants review.
+let StartTime = datetime(2026-12-28T19:41:00Z);
+let EndTime = datetime(2026-12-28T19:46:00Z);
+let Processes =
+DeviceProcessEvents
+| where Timestamp between (StartTime .. EndTime)
+| where DeviceName =~ "vm-endpoint-01"
+| where FileName =~ "curl.exe"
+| project DeviceId, DeviceName, Timestamp, ProcessId, ProcessCreationTime, ProcessCommandLine, AccountName;
+let Connections =
+DeviceNetworkEvents
+| where Timestamp between (StartTime .. EndTime)
+| where DeviceName =~ "vm-endpoint-01"
+| project DeviceId, ProcessId = InitiatingProcessId, ProcessCreationTime = InitiatingProcessCreationTime;
+Processes
+| join kind=leftanti (Connections) on DeviceId, ProcessId, ProcessCreationTime
+| order by Timestamp asc

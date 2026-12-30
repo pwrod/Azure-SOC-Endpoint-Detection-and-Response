@@ -1,0 +1,6 @@
+DeviceProcessEvents
+| where Timestamp >= ago(7d)
+| where FileName =~ "7z.exe"
+| project Timestamp, DeviceName, FileName, FolderPath, ProcessCommandLine,
+          AccountName, AccountDomain, InitiatingProcessFileName, InitiatingProcessCommandLine, SHA1
+| order by Timestamp desc

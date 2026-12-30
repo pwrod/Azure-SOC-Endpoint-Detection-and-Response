@@ -1,0 +1,2 @@
+DeviceName,ArchiveName,ArchiveSize,ArchiveHash,ParentProcess,ParentPID,ParentCreationTime,ArchiveTime,FirstConnection,LastConnection,ReportId,TotalConnections,UniqueDestinations,EarliestConnectionSeconds,LatestConnectionSeconds
+vm-endpoint-01,Final_Validation.zip,2395,f797e9402645a94f605835104bb72a185ef7d97340fcea6feee1ef12196e1e35,powershell.exe,3120,2026-12-28T15:00:52Z,2026-12-28T15:01:07Z,2026-12-28T15:01:28Z,2026-12-28T15:01:49Z,2154,5,5,21,42

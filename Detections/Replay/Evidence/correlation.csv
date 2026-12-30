@@ -1,0 +1,4 @@
+timestamp_utc,security_record_id,parent_pid,curl_pid,source_port,requested_host,destination_ip,destination_port,firewall,defender_process,defender_network
+2026-12-28T19:43:40Z,90990,7148,1860,57208,example.com,172.66.147.243,443,ALLOW,observed,no_match
+2026-12-28T19:43:45Z,90994,7148,1056,57209,example.org,104.20.26.136,443,ALLOW,observed,ConnectionSuccess
+2026-12-28T19:43:50Z,91000,7148,1836,57210,www.microsoft.com,184.24.66.114,443,ALLOW,observed,ConnectionSuccess

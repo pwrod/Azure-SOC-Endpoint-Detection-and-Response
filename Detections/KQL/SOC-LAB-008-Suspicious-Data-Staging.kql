@@ -1,0 +1,15 @@
+DeviceProcessEvents
+| where DeviceName =~ "vm-endpoint-01"
+| where FileName =~ "cmd.exe"
+| where ProcessCommandLine contains "INV008-LAB"
+| project
+    Timestamp,
+    DeviceId,
+    DeviceName,
+    ReportId,
+    FileName,
+    ProcessCommandLine,
+    AccountName,
+    InitiatingProcessFileName,
+    ProcessId,
+    SHA256
